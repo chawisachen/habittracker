@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Habit Tracker</title>
+<link rel="icon" href="my-logo.png">
+<link rel="apple-touch-icon" href="my-logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #e0e7ff;
+            --success: #22c55e;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px; /* Mobile optimal width */
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        h1 { margin: 0; font-size: 1.2rem; }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button.nav-btn {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* --- Tracker Card --- */
+        .habit-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            border: 1px solid var(--border);
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .habit-title { font-weight: 600; font-size: 1rem; }
+        .habit-target { font-size: 0.85rem; color: var(--text-sub); }
+        
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .day-label {
+            font-size: 0.7rem;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .check-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            margin: 0 auto;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .check-circle.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            margin-top: 10px;
+            background: var(--bg);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-bar.completed { background: var(--success); }
+
+        /* --- Dashboard / Stats --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-val { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 0.8rem; color: var(--text-sub); }
+
+        .months-list {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+        }
+        
+        .month-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .month-row:last-child { border-bottom: none; }
+        
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        /* Utility */
+        .hidden { display: none; }
+        .tab-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <header>
+        <div id="header-title">
+            <h1 id="current-period-display">Week 1</h1>
+            <span style="font-size: 0.8rem; color: var(--text-sub)" id="current-month-display">January</span>
+        </div>
+        <div class="controls">
+            <button class="nav-btn" onclick="changeWeek(-1)">←</button>
+            <button class="nav-btn" onclick="changeWeek(1)">→</button>
+        </div>
+    </header>
+
+    <div id="tracker-view">
+        <div id="habit-list"></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-val" id="weekly-score">0/5</div>
+            <div class="stat-label">Habits Met This Week</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="month-score">0</div>
+            <div class="stat-label">Perfect Weeks (Month)</div>
+        </div>
+    </div>
+
+    <div class="months-list">
+        <h3 style="margin-top:0; margin-bottom:10px;">Yearly Overview</h3>
+        <div id="yearly-breakdown">
+            </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Configuration ---
+    const habits = [
+        { id: 'stretch', name: 'Stretch 🧘🏻‍♀️', target: 7 },
+        { id: 'hydration', name: 'Hydration 💧', target: 5 },
+        { id: 'cardio', name: 'Cardio 🏃🏻‍♀️', target: 3 },
+        { id: 'chinese', name: 'Chinese 📚', target: 2 },
+        { id: 'meditation', name: 'Meditation 🍃', target: 1 }
+    ];
+
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const days = ["M", "T", "W", "T", "F", "S", "S"];
+
+    // --- State Management ---
+    // We assume 4 weeks per month for simplicity in this visual tracker, 
+    // or we can just track by absolute week number (1-52). 
+    // Let's use a simple "Month + Week Index" system.
+    
+    let currentMonthIndex = new Date().getMonth(); // 0-11
+    let currentWeekIndex = 0; // 0-3 (Visual simplification)
+    
+    // Data Structure: { "0-0": { stretch: [0,1,0...], hydration: [...] } } 
+    // Key format: "MonthIndex-WeekIndex"
+    let appData = JSON.parse(localStorage.getItem('habitData')) || {};
+
+    function getKey() {
+        return `${currentMonthIndex}-${currentWeekIndex}`;
+    }
+
+    function initDataForWeek(key) {
+        if (!appData[key]) {
+            appData[key] = {};
+            habits.forEach(h => {
+                appData[key][h.id] = [0,0,0,0,0,0,0]; // 0 = unchecked, 1 = checked
+            });
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('habitData', JSON.stringify(appData));
+        render();
+    }
+
+    // --- Actions ---
+    function toggleHabit(habitId, dayIndex) {
+        const key = getKey();
+        const currentVal = appData[key][habitId][dayIndex];
+        appData[key][habitId][dayIndex] = currentVal === 0 ? 1 : 0;
+        saveData();
+    }
+
+    function changeWeek(direction) {
+        currentWeekIndex += direction;
+        
+        // Simple logic to rollover months
+        if (currentWeekIndex > 3) {
+            currentWeekIndex = 0;
+            currentMonthIndex++;
+            if (currentMonthIndex > 11) currentMonthIndex = 0;
+        } else if (currentWeekIndex < 0) {
+            currentWeekIndex = 3;
+            currentMonthIndex--;
+            if (currentMonthIndex < 0) currentMonthIndex = 11;
+        }
+        
+        render();
+    }
+
+    // --- Stats Calculation ---
+    function calculateStats() {
+        // 1. Current Week Success
+        const key = getKey();
+        let habitsMetCount = 0;
+        
+        habits.forEach(h => {
+            const checks = appData[key][h.id].reduce((a, b) => a + b, 0);
+            if (checks >= h.target) habitsMetCount++;
+        });
+
+        // 2. Monthly Success (How many weeks in THIS month were "Perfect"?)
+        // A "Perfect Week" is defined here as hitting all 5 habit targets.
+        let perfectWeeksInMonth = 0;
+        for(let w=0; w<4; w++) {
+            const wKey = `${currentMonthIndex}-${w}`;
+            if(appData[wKey]) {
+                let wHabitsMet = 0;
+                habits.forEach(h => {
+                    const checks = appData[wKey][h.id].reduce((a, b) => a + b, 0);
+                    if (checks >= h.target) wHabitsMet++;
+                });
+                if(wHabitsMet === habits.length) perfectWeeksInMonth++;
+            }
+        }
+
+        // 3. Yearly Breakdown
+        const yearStats = months.map((mName, mIdx) => {
+            let pWeeks = 0;
+            for(let w=0; w<4; w++) {
+                const wKey = `${mIdx}-${w}`;
+                if(appData[wKey]) {
+                    let wHabitsMet = 0;
+                    habits.forEach(h => {
+                        const checks = appData[wKey][h.id].reduce((a, b) => a + b, 0);
+                        if (checks >= h.target) wHabitsMet++;
+                    });
+                    if(wHabitsMet === habits.length) pWeeks++;
+                }
+            }
+            return { month: mName, score: pWeeks };
+        });
+
+        return { habitsMetCount, perfectWeeksInMonth, yearStats };
+    }
+
+    // --- Rendering ---
+    function render() {
+        const key = getKey();
+        initDataForWeek(key); // Ensure data exists
+
+        // Update Header
+        document.getElementById('current-period-display').innerText = `Week ${currentWeekIndex + 1}`;
+        document.getElementById('current-month-display').innerText = months[currentMonthIndex];
+
+        // Render Habits
+        const list = document.getElementById('habit-list');
+        list.innerHTML = '';
+
+        habits.forEach(habit => {
+            const data = appData[key][habit.id];
+            const checkedCount = data.reduce((a, b) => a + b, 0);
+            const isTargetMet = checkedCount >= habit.target;
+            const progressPercent = Math.min((checkedCount / habit.target) * 100, 100);
+
+            let dayHtml = '';
+            days.forEach((day, idx) => {
+                const isActive = data[idx] === 1 ? 'active' : '';
+                const checkMark = isActive ? '✓' : '';
+                dayHtml += `
+                    <div>
+                        <div class="day-label">${day}</div>
+                        <div class="check-circle ${isActive}" onclick="toggleHabit('${habit.id}', ${idx})">
+                            ${checkMark}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const html = `
+                <div class="habit-card">
+                    <div class="habit-header">
+                        <div class="habit-title">${habit.name}</div>
+                        <div class="habit-target">
+                            <span style="color: ${isTargetMet ? 'var(--success)' : ''}">${checkedCount}</span>/${habit.target}
+                        </div>
+                    </div>
+                    <div class="week-grid">
+                        ${dayHtml}
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar ${isTargetMet ? 'completed' : ''}" style="width: ${progressPercent}%"></div>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('beforeend', html);
+        });
+
+        // Update Stats
+        const stats = calculateStats();
+        document.getElementById('weekly-score').innerText = `${stats.habitsMetCount}/${habits.length}`;
+        document.getElementById('month-score').innerText = stats.perfectWeeksInMonth;
+
+        // Render Yearly Breakdown
+        const yearContainer = document.getElementById('yearly-breakdown');
+        yearContainer.innerHTML = '';
+        stats.yearStats.forEach(stat => {
+            // Only show months that have data or current month
+            if (stat.score > 0 || stat.month === months[currentMonthIndex]) {
+                const row = `
+                    <div class="month-row">
+                        <span>${stat.month}</span>
+                        <span class="badge">${stat.score} Perfect Weeks</span>
+                    </div>
+                `;
+                yearContainer.insertAdjacentHTML('beforeend', row);
+            }
+        });
+    }
+
+    // Initial Render
+    render();
+
+</script>
+</body>
+</html>
